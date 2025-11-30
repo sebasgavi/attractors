@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Attractors Grid</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="controls">
+        <h1>Attractor Grid Visualizer</h1>
+
+        <div class="control-section">
+          <h2>Grid Controls</h2>
+          <button id="add-canvas">Add Random Canvas</button>
+          <button id="add-preset-grid">Load Preset Grid (6)</button>
+          <button id="clear-all">Clear All</button>
+
+          <div class="control-group">
+            <label for="render-mode">Render Mode:</label>
+            <select id="render-mode">
+              <option value="snapshot">Snapshot (Static)</option>
+              <option value="continuous">Continuous (Real-time)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h2>Custom Parameters</h2>
+          <form id="custom-form">
+            <div class="form-row">
+              <label
+                >a:
+                <input
+                  type="number"
+                  name="a"
+                  step="0.001"
+                  value="-1.4"
+                  required
+              /></label>
+              <label
+                >b:
+                <input type="number" name="b" step="0.001" value="1.6" required
+              /></label>
+            </div>
+            <div class="form-row">
+              <label
+                >c:
+                <input type="number" name="c" step="0.001" value="1.0" required
+              /></label>
+              <label
+                >d:
+                <input type="number" name="d" step="0.001" value="0.7" required
+              /></label>
+            </div>
+            <div class="form-row">
+              <label
+                >Points:
+                <input
+                  type="number"
+                  name="pointsNumber"
+                  min="10000"
+                  max="1000000"
+                  step="1000"
+                  value="100000"
+                  required
+              /></label>
+            </div>
+            <div class="form-row">
+              <label
+                >Ratio:
+                <input
+                  type="number"
+                  name="ratio"
+                  min="-1"
+                  max="1"
+                  step="0.01"
+                  value="0"
+                  required
+              /></label>
+              <label
+                >Alpha:
+                <input
+                  type="number"
+                  name="colorAlpha"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value="1"
+                  required
+              /></label>
+            </div>
+            <button type="submit">Add Custom Canvas</button>
+          </form>
+        </div>
+      </div>
+
+      <div id="grid-container"></div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
