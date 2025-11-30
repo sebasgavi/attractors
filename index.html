@@ -11,6 +11,88 @@
         <h1>Attractor Grid Visualizer</h1>
 
         <div class="control-section">
+          <h2>🌱 Seed-Based Generation</h2>
+          <p class="info-text">Generate attractors from meaningful life data</p>
+
+          <div class="control-group">
+            <label for="grid-size">Grid Size (images):</label>
+            <input type="number" id="grid-size" min="1" max="12" value="6" />
+          </div>
+
+          <div class="control-group">
+            <label for="seed-percentage"
+              >Seeds Usage: <span id="seed-percentage-value">50%</span></label
+            >
+            <input
+              type="range"
+              id="seed-percentage"
+              min="1"
+              max="100"
+              value="50"
+              step="1"
+            />
+            <small class="info-text"
+              >How many seeds to use per combination (order is always
+              random)</small
+            >
+          </div>
+
+          <div class="control-group">
+            <label for="points-number">Points:</label>
+            <input
+              type="number"
+              id="points-number"
+              min="10000"
+              max="1000000"
+              step="10000"
+              value="100000"
+            />
+          </div>
+
+          <div class="control-group">
+            <label for="ratio-value">Ratio:</label>
+            <input
+              type="number"
+              id="ratio-value"
+              min="-1"
+              max="1"
+              step="0.1"
+              value="0"
+            />
+          </div>
+
+          <div class="control-group">
+            <label for="alpha-value">Alpha:</label>
+            <input
+              type="number"
+              id="alpha-value"
+              min="0"
+              max="1"
+              step="0.1"
+              value="1"
+            />
+          </div>
+
+          <div class="control-group">
+            <label for="equation-type">Equation Type:</label>
+            <select id="equation-type">
+              <option value="clifford">Clifford Attractor</option>
+              <option value="dejong">De Jong Attractor</option>
+            </select>
+          </div>
+
+          <button id="generate-seeds" class="primary-btn">
+            🎲 Generate from Seeds
+          </button>
+          <button id="load-favorites" class="secondary-btn">
+            ⭐ Load Favorites
+          </button>
+          <button id="export-favorites" class="secondary-btn">
+            💾 Export Favorites
+          </button>
+        </div>
+
+        <div class="control-section">
           <h2>Grid Controls</h2>
           <button id="add-canvas">Add Random Canvas</button>
           <button id="add-preset-grid">Load Preset Grid (6)</button>

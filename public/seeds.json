@@ -1,0 +1,94 @@
+{
+  "seeds": [
+    {
+      "id": "lu_birth_date",
+      "label": "Nacimiento Lu",
+      "value": "19940614",
+      "type": "date"
+    },
+    {
+      "id": "lu_birth_time",
+      "label": "Hora nacimiento Lu",
+      "value": "0600",
+      "type": "time"
+    },
+    {
+      "id": "sebas_birth_date",
+      "label": "Nacimiento Sebas",
+      "value": "19930324",
+      "type": "date"
+    },
+    {
+      "id": "sebas_birth_time",
+      "label": "Hora nacimiento Sebas",
+      "value": "0930",
+      "type": "time"
+    },
+    {
+      "id": "suly_birth_date",
+      "label": "Nacimiento Suly (mamá Lu)",
+      "value": "19600312",
+      "type": "date"
+    },
+    {
+      "id": "eduardo_birth_date",
+      "label": "Nacimiento Eduardo (papá Lu)",
+      "value": "19560306",
+      "type": "date"
+    },
+    {
+      "id": "jenn_birth_date",
+      "label": "Nacimiento Jenn (hermana Lu)",
+      "value": "19880919",
+      "type": "date"
+    },
+    {
+      "id": "luis_eduardo_birth_date",
+      "label": "Nacimiento Luis Eduardo (sobrino)",
+      "value": "20190620",
+      "type": "date"
+    },
+    {
+      "id": "notaria_cali",
+      "label": "Notaría matrimonio Cali",
+      "value": "13",
+      "type": "number"
+    },
+    {
+      "id": "marriage_serial",
+      "label": "Serial matrimonio",
+      "value": "07353085",
+      "type": "number"
+    },
+    {
+      "id": "aceneth_birth_date",
+      "label": "Nacimiento Aceneth (abuela Lu)",
+      "value": "19341212",
+      "type": "date"
+    },
+    {
+      "id": "milo_birthday_month",
+      "label": "Cumpleaños Milo (mes)",
+      "value": "10",
+      "type": "number"
+    },
+    {
+      "id": "pancho_birth_date",
+      "label": "Nacimiento Pancho (perro)",
+      "value": "20200615",
+      "type": "date"
+    },
+    {
+      "id": "peluche_arrival_date",
+      "label": "Llegada Peluche (perro)",
+      "value": "20210809",
+      "type": "date"
+    },
+    {
+      "id": "samba_birth_date",
+      "label": "Nacimiento Samba (gata)",
+      "value": "20211211",
+      "type": "date"
+    }
+  ]
+}

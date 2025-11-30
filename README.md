@@ -1,17 +1,30 @@
 # Attractor Grid Visualizer
 
-A TypeScript + Vite application for visualizing strange attractors (Clifford and De Jong) in a customizable grid layout.
+A TypeScript + Vite application for visualizing strange attractors (Clifford and De Jong) with a **seed-based generation system** that creates unique visualizations from meaningful personal data.
 
-## Features
+## ✨ Key Features
+
+### 🌱 Seed-Based Generation
+
+- **Generate attractors from personal data**: Use meaningful dates, numbers, and life events as seeds
+- **Deterministic hashing**: Same seeds always produce the same attractor (reproducible)
+- **Smart randomization**: Combines seeds in different orders for variety
+- **Favorites system**: Save combinations you love and recreate them perfectly
+- **Export/Import**: Share or backup your favorite seed combinations
+
+### 🎨 Visualization
 
 - **Grid Layout**: Display multiple attractor visualizations simultaneously
 - **Snapshot Mode**: Render static images without continuous animation (default)
 - **Real-time Mode**: Toggle continuous rendering for dynamic visualizations
 - **Custom Parameters**: Fine-tune attractor parameters (a, b, c, d, points, ratio, alpha)
-- **Preset Grid**: Load 6 pre-configured interesting attractors instantly
-- **Export**: Save individual visualizations as PNG images
-- **TypeScript**: Full type safety and modern development experience
 - **WebGL Rendering**: GPU-accelerated rendering using PixiJS
+
+### 💾 Data Management
+
+- **Favorites Storage**: Save combinations to localStorage
+- **JSON Export**: Export favorite combinations as JSON files
+- **Reproducibility**: Recreate any favorite deterministically from seed metadata
 
 ## Getting Started
 
@@ -43,7 +56,18 @@ npm run preview
 
 ## Usage
 
-### Adding Canvases
+### 🌱 Seed-Based Generation (Recommended)
+
+1. **Edit Seeds**: Customize `/public/seeds.json` with your meaningful data (birthdates, lucky numbers, etc.)
+2. **Set Grid Size**: Choose how many variations to generate (1-12)
+3. **Configure Display**: Set points, ratio, and alpha values
+4. **Generate**: Click "🎲 Generate from Seeds" to create unique combinations
+5. **Save Favorites**: Click "☆ Favorite" on attractors you love
+6. **Export**: Save your favorites as JSON for backup/sharing
+
+See [SEEDS.md](./SEEDS.md) for detailed documentation on the seed-based system.
+
+### 🎨 Manual Controls
 
 1. **Random Canvas**: Click "Add Random Canvas" to generate a visualization with random parameters
 2. **Preset Grid**: Click "Load Preset Grid (6)" to display 6 pre-configured attractors

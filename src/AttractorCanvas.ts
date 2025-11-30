@@ -1,3 +1,5 @@
+// This file kept for reference but no longer used in main grid
+// The project now uses SharedRenderer for single WebGL context
 import * as PIXI from "pixi.js";
 import { getAttractorPoints } from "./core/attractor";
 import { clifford, dejong } from "./core/equations";

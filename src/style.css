@@ -50,6 +50,13 @@ body {
   border-bottom: none;
 }
 
+.info-text {
+  font-size: 12px;
+  color: #666;
+  margin: 8px 0 15px 0;
+  font-style: italic;
+}
+
 button {
   width: 100%;
   padding: 10px 15px;
@@ -69,6 +76,23 @@ button:hover {
 
 button:active {
   background: #555;
+}
+
+.primary-btn {
+  background: #007bff;
+  font-weight: 600;
+}
+
+.primary-btn:hover {
+  background: #0056b3;
+}
+
+.secondary-btn {
+  background: #6c757d;
+}
+
+.secondary-btn:hover {
+  background: #5a6268;
 }
 
 .control-group {
@@ -161,6 +185,12 @@ button:active {
   height: auto;
 }
 
+.attractor-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .info-panel {
   padding: 12px 15px;
   background: #fafafa;
@@ -168,10 +198,57 @@ button:active {
   font-size: 12px;
 }
 
+.params-section {
+  margin-bottom: 10px;
+}
+
 .info-panel .param {
   margin-bottom: 4px;
   color: #666;
   font-family: "Courier New", monospace;
+}
+
+.equation-section {
+  margin: 10px 0;
+  padding: 8px;
+  background: #fff3e0;
+  border-radius: 4px;
+  border: 1px solid #ffe0b2;
+  font-size: 12px;
+  color: #e65100;
+}
+
+.equation-section strong {
+  color: #bf360c;
+}
+
+.seeds-section {
+  margin: 12px 0;
+  padding: 10px;
+  background: #f0f8ff;
+  border-radius: 4px;
+  border: 1px solid #d0e8ff;
+}
+
+.seeds-title {
+  font-weight: 600;
+  color: #0066cc;
+  margin-bottom: 6px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.seed-value {
+  font-size: 11px;
+  color: #555;
+  margin-bottom: 3px;
+  padding-left: 8px;
+  font-family: "Courier New", monospace;
+}
+
+.buttons-section {
+  margin-top: 12px;
 }
 
 .info-panel button {
@@ -194,6 +271,15 @@ button:active {
 
 .info-panel .snapshot-btn:hover {
   background: #218838;
+}
+
+.info-panel .favorite-btn {
+  background: #ffc107;
+  color: #000;
+}
+
+.info-panel .favorite-btn:hover {
+  background: #e0a800;
 }
 
 @media (max-width: 1200px) {

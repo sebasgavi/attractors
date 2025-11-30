@@ -1,11 +1,13 @@
-import { AttractorCanvas } from "./AttractorCanvas";
-import type { AttractorParams, EquationType } from "./types";
+import { getSharedRenderer } from "./SharedRenderer";
+import type { AttractorParams, Combination } from "./types";
+import { EquationType } from "./types";
 
 export interface GridItem {
   id: string;
-  canvas: AttractorCanvas;
   container: HTMLElement;
   params: AttractorParams;
+  combination?: Combination;
+  imageData?: string;
 }
 
 export class GridManager {
@@ -36,11 +38,12 @@ export class GridManager {
     this.gridContainer.style.padding = "20px";
   }
 
-  public addCanvas(
+  public async addCanvas(
     params: AttractorParams,
     equation: EquationType,
-    renderMode: "continuous" | "snapshot" = "snapshot"
-  ): string {
+    _renderMode: "continuous" | "snapshot" = "snapshot",
+    combination?: Combination
+  ): Promise<string> {
     const id = `canvas-${Date.now()}-${Math.random()
       .toString(36)
       .substr(2, 9)}`;
@@ -54,36 +57,74 @@ export class GridManager {
     const canvasWrapper = document.createElement("div");
     canvasWrapper.className = "canvas-wrapper";
 
+    // Generate snapshot using shared renderer
+    const renderer = getSharedRenderer(this.canvasWidth, this.canvasHeight);
+    const dataUrl = await renderer.renderSnapshot(params, equation);
+
+    // Create image element instead of canvas
+    const img = document.createElement("img");
+    img.src = dataUrl;
+    img.className = "attractor-image";
+    canvasWrapper.appendChild(img);
+
     // Create info panel
     const infoPanel = document.createElement("div");
     infoPanel.className = "info-panel";
-    infoPanel.innerHTML = `
-      <div class="param">a: ${params.a.toFixed(4)}</div>
-      <div class="param">b: ${params.b.toFixed(4)}</div>
-      <div class="param">c: ${params.c.toFixed(4)}</div>
-      <div class="param">d: ${params.d.toFixed(4)}</div>
-      <div class="param">points: ${params.pointsNumber.toLocaleString()}</div>
-      <div class="param">ratio: ${params.ratio.toFixed(2)}</div>
-      <div class="param">alpha: ${params.colorAlpha.toFixed(2)}</div>
-      <button class="remove-btn" data-id="${id}">Remove</button>
-      <button class="snapshot-btn" data-id="${id}">Save PNG</button>
+
+    // Build info HTML with seed information if available
+    let infoHTML = `
+      <div class="params-section">
+        <div class="param">a: ${params.a.toFixed(4)}</div>
+        <div class="param">b: ${params.b.toFixed(4)}</div>
+        <div class="param">c: ${params.c.toFixed(4)}</div>
+        <div class="param">d: ${params.d.toFixed(4)}</div>
+      </div>
     `;
+
+    if (combination) {
+      const equationName =
+        combination.equation === EquationType.DEJONG ? "De Jong" : "Clifford";
+      infoHTML += `
+        <div class="equation-section">
+          <strong>Equation:</strong> ${equationName}
+        </div>
+        <div class="seeds-section">
+          <div class="seeds-title">Seeds:</div>
+          ${combination.seedValues
+            .map((sv) => `<div class="seed-value">${sv}</div>`)
+            .join("")}
+        </div>
+      `;
+    }
+
+    infoHTML += `
+      <div class="buttons-section">
+        <button class="remove-btn" data-id="${id}">Remove</button>
+        <button class="snapshot-btn" data-id="${id}">Save PNG</button>
+        ${
+          combination
+            ? `<button class="favorite-btn" data-id="${id}">${
+                combination.metadata.favorite ? "★" : "☆"
+              } Favorite</button>`
+            : ""
+        }
+      </div>
+    `;
+
+    infoPanel.innerHTML = infoHTML;
 
     container.appendChild(canvasWrapper);
     container.appendChild(infoPanel);
     this.gridContainer.appendChild(container);
 
-    // Create AttractorCanvas
-    const canvas = new AttractorCanvas(
-      canvasWrapper,
-      this.canvasWidth,
-      this.canvasHeight,
+    // Store item with image data
+    this.items.set(id, {
+      id,
+      container,
       params,
-      equation,
-      renderMode
-    );
-
-    this.items.set(id, { id, canvas, container, params });
+      combination,
+      imageData: dataUrl,
+    });
 
     // Add event listeners
     const removeBtn = infoPanel.querySelector(
@@ -96,6 +137,15 @@ export class GridManager {
     ) as HTMLButtonElement;
     snapshotBtn.addEventListener("click", () => this.downloadSnapshot(id));
 
+    if (combination) {
+      const favoriteBtn = infoPanel.querySelector(
+        ".favorite-btn"
+      ) as HTMLButtonElement;
+      if (favoriteBtn) {
+        favoriteBtn.addEventListener("click", () => this.toggleFavorite(id));
+      }
+    }
+
     return id;
   }
 
@@ -103,50 +153,87 @@ export class GridManager {
     const item = this.items.get(id);
     if (!item) return;
 
-    item.canvas.destroy();
     this.gridContainer.removeChild(item.container);
     this.items.delete(id);
   }
 
-  public updateCanvasParams(
+  public async updateCanvasParams(
     id: string,
     params: Partial<AttractorParams>
-  ): void {
+  ): Promise<void> {
     const item = this.items.get(id);
     if (!item) return;
 
-    item.canvas.updateParams(params);
     item.params = { ...item.params, ...params };
+
+    // Regenerate snapshot with new params
+    const renderer = getSharedRenderer(this.canvasWidth, this.canvasHeight);
+    const dataUrl = await renderer.renderSnapshot(
+      item.params,
+      EquationType.CLIFFORD
+    );
+    item.imageData = dataUrl;
+
+    // Update image
+    const img = item.container.querySelector(
+      ".attractor-image"
+    ) as HTMLImageElement;
+    if (img) {
+      img.src = dataUrl;
+    }
   }
 
-  public setRenderMode(mode: "continuous" | "snapshot", id?: string): void {
-    if (id) {
-      const item = this.items.get(id);
-      if (item) {
-        item.canvas.setRenderMode(mode);
-      }
-    } else {
-      // Apply to all canvases
-      this.items.forEach((item) => {
-        item.canvas.setRenderMode(mode);
-      });
-    }
+  public setRenderMode(_mode: "continuous" | "snapshot", _id?: string): void {
+    // No-op: all items are already static images (snapshots)
+    // Kept for API compatibility
   }
 
   public downloadSnapshot(id: string): void {
     const item = this.items.get(id);
-    if (!item) return;
+    if (!item || !item.imageData) return;
 
-    const dataUrl = item.canvas.getSnapshot();
     const link = document.createElement("a");
     link.download = `attractor-${id}.png`;
-    link.href = dataUrl;
+    link.href = item.imageData;
     link.click();
+  }
+
+  public toggleFavorite(id: string): void {
+    const item = this.items.get(id);
+    if (!item || !item.combination) return;
+
+    // Toggle favorite status
+    item.combination.metadata.favorite = !item.combination.metadata.favorite;
+
+    // Update button text
+    const favoriteBtn = item.container.querySelector(
+      ".favorite-btn"
+    ) as HTMLButtonElement;
+    if (favoriteBtn) {
+      favoriteBtn.textContent = `${
+        item.combination.metadata.favorite ? "★" : "☆"
+      } Favorite`;
+    }
+
+    // Dispatch event for parent to handle saving
+    const event = new CustomEvent("favoriteToggled", {
+      detail: { id, combination: item.combination },
+    });
+    this.gridContainer.dispatchEvent(event);
+  }
+
+  public getCombinations(): Combination[] {
+    const combinations: Combination[] = [];
+    this.items.forEach((item) => {
+      if (item.combination) {
+        combinations.push(item.combination);
+      }
+    });
+    return combinations;
   }
 
   public clear(): void {
     this.items.forEach((item) => {
-      item.canvas.destroy();
       this.gridContainer.removeChild(item.container);
     });
     this.items.clear();
@@ -159,9 +246,7 @@ export class GridManager {
   public resize(canvasWidth: number, canvasHeight: number): void {
     this.canvasWidth = canvasWidth;
     this.canvasHeight = canvasHeight;
-
-    this.items.forEach((item) => {
-      item.canvas.resize(canvasWidth, canvasHeight);
-    });
+    // Note: existing images won't be regenerated automatically
+    // Call updateCanvasParams to regenerate if needed
   }
 }

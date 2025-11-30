@@ -1,39 +1,113 @@
 import { getRandomParams } from "./core/equations";
+import { FavoritesManager } from "./core/favoritesManager";
+import { generateCombinations } from "./core/seedGenerator";
 import { GridManager } from "./GridManager";
 import "./style.css";
-import type { AttractorParams } from "./types";
+import type {
+  AttractorParams,
+  GenerationConfig,
+  Seed,
+  SeedCollection,
+} from "./types";
 import { EquationType } from "./types";
 
 class App {
   private gridManager: GridManager;
   private renderMode: "continuous" | "snapshot" = "snapshot";
+  private seeds: Seed[] = [];
+  private favoritesManager: FavoritesManager;
+  private currentGridSize: number = 6;
 
   constructor() {
     const gridContainer = document.getElementById("grid-container")!;
     this.gridManager = new GridManager(gridContainer, 3, 350, 350);
+    this.favoritesManager = new FavoritesManager();
 
     this.setupControls();
-    this.loadPresets();
+    this.loadDefaultSeeds();
+
+    // Listen for favorite toggles
+    gridContainer.addEventListener("favoriteToggled", ((e: CustomEvent) => {
+      this.favoritesManager.toggleFavorite(e.detail.combination);
+    }) as EventListener);
+  }
+
+  private async loadDefaultSeeds(): Promise<void> {
+    try {
+      const response = await fetch("/seeds.json");
+      const data: SeedCollection = await response.json();
+      this.seeds = data.seeds;
+      console.log(`Loaded ${this.seeds.length} seeds`);
+    } catch (e) {
+      console.error("Failed to load seeds:", e);
+      this.seeds = [];
+    }
   }
 
   private setupControls(): void {
-    // Add single canvas
+    // Generate seed-based combinations
+    const generateBtn = document.getElementById(
+      "generate-seeds"
+    ) as HTMLButtonElement;
+    generateBtn?.addEventListener("click", () => {
+      this.generateSeedCombinations();
+    });
+
+    // Grid size input
+    const gridSizeInput = document.getElementById(
+      "grid-size"
+    ) as HTMLInputElement;
+    gridSizeInput?.addEventListener("change", (e) => {
+      this.currentGridSize = parseInt((e.target as HTMLInputElement).value);
+    });
+
+    // Seed percentage slider
+    const seedPercentageInput = document.getElementById(
+      "seed-percentage"
+    ) as HTMLInputElement;
+    const seedPercentageValue = document.getElementById(
+      "seed-percentage-value"
+    ) as HTMLSpanElement;
+    seedPercentageInput?.addEventListener("input", (e) => {
+      const value = (e.target as HTMLInputElement).value;
+      if (seedPercentageValue) {
+        seedPercentageValue.textContent = `${value}%`;
+      }
+    });
+
+    // Load favorites
+    const loadFavoritesBtn = document.getElementById(
+      "load-favorites"
+    ) as HTMLButtonElement;
+    loadFavoritesBtn?.addEventListener("click", () => {
+      this.loadFavorites();
+    });
+
+    // Export favorites
+    const exportFavoritesBtn = document.getElementById(
+      "export-favorites"
+    ) as HTMLButtonElement;
+    exportFavoritesBtn?.addEventListener("click", () => {
+      this.exportFavorites();
+    });
+
+    // Add single canvas (legacy)
     const addBtn = document.getElementById("add-canvas") as HTMLButtonElement;
-    addBtn.addEventListener("click", () => {
+    addBtn?.addEventListener("click", () => {
       this.addRandomCanvas();
     });
 
-    // Add preset grid
+    // Add preset grid (legacy)
     const addPresetBtn = document.getElementById(
       "add-preset-grid"
     ) as HTMLButtonElement;
-    addPresetBtn.addEventListener("click", () => {
+    addPresetBtn?.addEventListener("click", () => {
       this.addPresetGrid();
     });
 
     // Clear all
     const clearBtn = document.getElementById("clear-all") as HTMLButtonElement;
-    clearBtn.addEventListener("click", () => {
+    clearBtn?.addEventListener("click", () => {
       this.gridManager.clear();
     });
 
@@ -41,7 +115,7 @@ class App {
     const renderModeToggle = document.getElementById(
       "render-mode"
     ) as HTMLSelectElement;
-    renderModeToggle.addEventListener("change", (e) => {
+    renderModeToggle?.addEventListener("change", (e) => {
       this.renderMode = (e.target as HTMLSelectElement).value as
         | "continuous"
         | "snapshot";
@@ -52,18 +126,149 @@ class App {
     const customForm = document.getElementById(
       "custom-form"
     ) as HTMLFormElement;
-    customForm.addEventListener("submit", (e) => {
+    customForm?.addEventListener("submit", (e) => {
       e.preventDefault();
       this.addCustomCanvas();
     });
   }
 
-  private addRandomCanvas(): void {
-    const params = this.createRandomParams();
-    this.gridManager.addCanvas(params, EquationType.CLIFFORD, this.renderMode);
+  private async generateSeedCombinations(): Promise<void> {
+    if (this.seeds.length === 0) {
+      alert("No seeds loaded. Please check seeds.json file.");
+      return;
+    }
+
+    this.gridManager.clear();
+
+    // Get seed percentage from slider
+    const seedPercentageInput = document.getElementById(
+      "seed-percentage"
+    ) as HTMLInputElement;
+    const seedPercentage = parseInt(seedPercentageInput?.value || "50");
+
+    const config: GenerationConfig = {
+      gridSize: this.currentGridSize,
+      seedPercentage,
+    };
+
+    // Get selected equation type
+    const equationSelect = document.getElementById(
+      "equation-type"
+    ) as HTMLSelectElement;
+    const selectedEquation = (equationSelect?.value ||
+      "clifford") as EquationType;
+
+    try {
+      const combinations = await generateCombinations(
+        this.seeds,
+        config,
+        selectedEquation
+      );
+
+      // Get common params from form
+      const pointsNumber = parseInt(
+        (document.getElementById("points-number") as HTMLInputElement)?.value ||
+          "100000"
+      );
+      const ratio = parseFloat(
+        (document.getElementById("ratio-value") as HTMLInputElement)?.value ||
+          "0"
+      );
+      const colorAlpha = parseFloat(
+        (document.getElementById("alpha-value") as HTMLInputElement)?.value ||
+          "1"
+      );
+
+      for (const combination of combinations) {
+        const params: AttractorParams = {
+          ...combination.params,
+          pointsNumber,
+          ratio,
+          colorAlpha,
+        };
+
+        // Use the equation type from the combination (defaults to clifford for backwards compatibility)
+        const equationType = combination.equation || EquationType.CLIFFORD;
+
+        await this.gridManager.addCanvas(
+          params,
+          equationType,
+          this.renderMode,
+          combination
+        );
+      }
+
+      console.log(`Generated ${combinations.length} combinations`);
+    } catch (e) {
+      console.error("Failed to generate combinations:", e);
+      alert("Failed to generate combinations. Check console for details.");
+    }
   }
 
-  private addCustomCanvas(): void {
+  private async loadFavorites(): Promise<void> {
+    this.gridManager.clear();
+
+    const favorites = this.favoritesManager.getFavorites();
+    if (favorites.length === 0) {
+      alert("No favorites saved yet!");
+      return;
+    }
+
+    // Get common params from form
+    const pointsNumber = parseInt(
+      (document.getElementById("points-number") as HTMLInputElement)?.value ||
+        "100000"
+    );
+    const ratio = parseFloat(
+      (document.getElementById("ratio-value") as HTMLInputElement)?.value || "0"
+    );
+    const colorAlpha = parseFloat(
+      (document.getElementById("alpha-value") as HTMLInputElement)?.value || "1"
+    );
+
+    for (const combination of favorites) {
+      const params: AttractorParams = {
+        ...combination.params,
+        pointsNumber,
+        ratio,
+        colorAlpha,
+      };
+
+      // Use the equation type from the combination (defaults to clifford for backwards compatibility)
+      const equationType = combination.equation || EquationType.CLIFFORD;
+
+      await this.gridManager.addCanvas(
+        params,
+        equationType,
+        this.renderMode,
+        combination
+      );
+    }
+
+    console.log(`Loaded ${favorites.length} favorites`);
+  }
+
+  private exportFavorites(): void {
+    const json = this.favoritesManager.exportFavorites();
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `attractor-favorites-${Date.now()}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  private async addRandomCanvas(): Promise<void> {
+    const params = this.createRandomParams();
+    await this.gridManager.addCanvas(
+      params,
+      EquationType.CLIFFORD,
+      this.renderMode
+    );
+  }
+
+  private async addCustomCanvas(): Promise<void> {
     const form = document.getElementById("custom-form") as HTMLFormElement;
     const formData = new FormData(form);
 
@@ -77,7 +282,11 @@ class App {
       colorAlpha: parseFloat(formData.get("colorAlpha") as string),
     };
 
-    this.gridManager.addCanvas(params, EquationType.CLIFFORD, this.renderMode);
+    await this.gridManager.addCanvas(
+      params,
+      EquationType.CLIFFORD,
+      this.renderMode
+    );
   }
 
   private createRandomParams(): AttractorParams {
@@ -90,7 +299,7 @@ class App {
     };
   }
 
-  private addPresetGrid(): void {
+  private async addPresetGrid(): Promise<void> {
     // Clear existing
     this.gridManager.clear();
 
@@ -111,7 +320,7 @@ class App {
       },
     ];
 
-    presets.forEach((preset) => {
+    for (const preset of presets) {
       const params: AttractorParams = {
         a: preset.a ?? 0,
         b: preset.b ?? 0,
@@ -121,30 +330,11 @@ class App {
         ratio: preset.ratio ?? 0,
         colorAlpha: preset.colorAlpha ?? 1,
       };
-      this.gridManager.addCanvas(
+      await this.gridManager.addCanvas(
         params,
         EquationType.CLIFFORD,
         this.renderMode
       );
-    });
-  }
-
-  private loadPresets(): void {
-    // Load saved presets from localStorage if any
-    const saved = localStorage.getItem("attractor-grid-presets");
-    if (saved) {
-      try {
-        const presets = JSON.parse(saved) as AttractorParams[];
-        presets.forEach((params) => {
-          this.gridManager.addCanvas(
-            params,
-            EquationType.CLIFFORD,
-            this.renderMode
-          );
-        });
-      } catch (e) {
-        console.error("Failed to load presets:", e);
-      }
     }
   }
 }
